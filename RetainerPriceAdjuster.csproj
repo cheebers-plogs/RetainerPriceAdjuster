@@ -2,11 +2,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>1.0.0.0</Version>
+    <Version>1.1.0.0</Version>
     <Author>cheebers</Author>
     <Name>Retainer Price Adjuster</Name>
     <Punchline>Adjusts all your retainer sell prices with safety limits.</Punchline>
-    <Description>Goes through your retainers one by one, checks current market listings in-game, and undercuts the lowest competitor price by a small margin. Skips items when the new price would drop too aggressively, fall below a minimum, or when you are already the cheapest seller.</Description>
+    <Description>Goes through your retainers one by one, checks current market listings in-game, and undercuts the lowest competitor price by a small margin. Skips items when the new price would drop too aggressively, fall below a minimum, or when you are already the cheapest seller. Optional auto-repeat with a persisted schedule, skips retainers with nothing on the market board, and yields to AutoRetainer around venture completions.</Description>
     <Tags>retainer;marketboard;price;undercut</Tags>
   </PropertyGroup>
 

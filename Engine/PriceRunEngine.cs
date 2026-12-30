@@ -114,10 +114,17 @@ public sealed unsafe class PriceRunEngine : IDisposable
     public void ApprovePending() => _approval = ApprovalResult.Approve;
     public void SkipPending() => _approval = ApprovalResult.Skip;
 
+    /// <summary>
+    /// Wall-clock unix milliseconds. The persisted repeat deadline must use this,
+    /// not Environment.TickCount64 (machine uptime), which resets on every reboot
+    /// and would otherwise turn into a nonsense multi-hour countdown after one.
+    /// </summary>
+    private static long UtcNowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
     /// <summary>Starts the auto-repeat clock (call when the user enables the option).</summary>
     public void ArmAutoRepeat()
     {
-        _nextAutoRunAt = Environment.TickCount64 + (long)(Plugin.Config.AutoRepeatHours * 3_600_000.0);
+        _nextAutoRunAt = UtcNowMs + (long)(Plugin.Config.AutoRepeatHours * 3_600_000.0);
         PersistNextRunAt();
     }
 
@@ -148,7 +155,7 @@ public sealed unsafe class PriceRunEngine : IDisposable
         if (!Plugin.Config.AutoRepeat || _nextAutoRunAt <= 0)
             return string.Empty;
 
-        var remaining = _nextAutoRunAt - Environment.TickCount64;
+        var remaining = _nextAutoRunAt - UtcNowMs;
         if (remaining <= 0)
             return "due";
 
@@ -167,7 +174,7 @@ public sealed unsafe class PriceRunEngine : IDisposable
         if (_state != RunState.Idle || !Plugin.Config.AutoRepeat || _nextAutoRunAt <= 0)
             return;
 
-        if (Environment.TickCount64 < _nextAutoRunAt)
+        if (UtcNowMs < _nextAutoRunAt)
             return;
 
         if (!Atk.IsOpenReady("RetainerList", out _))
@@ -192,7 +199,7 @@ public sealed unsafe class PriceRunEngine : IDisposable
 
         if (Start())
         {
-            _nextAutoRunAt = Environment.TickCount64 + (long)(Plugin.Config.AutoRepeatHours * 3_600_000.0);
+            _nextAutoRunAt = UtcNowMs + (long)(Plugin.Config.AutoRepeatHours * 3_600_000.0);
             PersistNextRunAt();
         }
     }
